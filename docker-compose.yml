@@ -1,0 +1,30 @@
+version: '3.9'
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: bus-tracking-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - 27017:27017
+
+  api:
+    build:
+      context: .
+    image: bus-tracking-api:latest
+    container_name: bus-tracking-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/bus-tracking
+      - MONGO_DB_NAME=bus-tracking
+    depends_on:
+      - mongo
+    ports:
+      - 3000:3000
+
+volumes:
+  mongo-data:
